@@ -178,7 +178,7 @@ const SEED_MIS=[
  {id:'m3-plongee',name:'Sites de plongée',type:'collect',prio:3},
  {id:'m3-meditation',name:'Méditation à Leonida',type:'activity',prio:3},
 ].map((m,i)=>({...base,order:i,...m}));
-const SEED_VERSION=2;
+const SEED_VERSION=3;
 
 let db=load();
 function uid(){return Math.random().toString(36).slice(2,10)}
@@ -191,6 +191,8 @@ function load(){
     SEED_VEH2.forEach(v=>{if(!d.vehicles.some(o=>same(o,v)))d.vehicles.push({seed:true,...v})});
     SEED_MIS.forEach(m=>{if(!d.missions.some(o=>same(o,m)))d.missions.push({...m})});
     if(d.current<C3)d.current=C3;
+    // v3 : les prix des guides sont faux en jeu (le joueur touche ~2 100 $ max) : ils ne servent plus à classer
+    if((d.seedVersion||0)<3)d.vehicles.forEach(v=>{if(v.seed)v.best=false});
     d.seedVersion=SEED_VERSION;
     localStorage.setItem(KEY,JSON.stringify(d));
   }
@@ -319,14 +321,17 @@ function renderVehicles(){
     return true;
   });
   const sort=document.getElementById('vehSort').value;
-  l.sort(sort==='price'?(a,b)=>(b.price||0)-(a.price||0):(a,b)=>a.name.localeCompare(b.name));
+  // vrais prix d'abord, puis prix des guides
+  l.sort(sort==='price'?(a,b)=>(b.real||0)-(a.real||0)||(b.price||0)-(a.price||0):(a,b)=>a.name.localeCompare(b.name));
   const el=document.getElementById('vehList');
-  if(!l.length){el.innerHTML='<div class="empty">Aucun véhicule ici.</div>';return}
-  el.innerHTML=l.map(v=>{const fm=forMission(v.id);return `<div class="card veh" onclick="editVehicle('${v.id}')" style="cursor:pointer">
+  const top=Math.max(0,...db.vehicles.map(v=>v.real||0));
+  const info=`<div class="warn" style="margin:0 0 10px">Les prix des sites de fans ne correspondent pas à ce que tu touches en jeu. ${top?`Ton meilleur prix réel : <b>${money(top)}</b>.`:''} Note le prix obtenu à chaque vente : ce sont tes vrais prix qui classent la liste.</div>`;
+  if(!l.length){el.innerHTML=info+'<div class="empty">Aucun véhicule ici.</div>';return}
+  el.innerHTML=info+l.map(v=>{const fm=forMission(v.id);return `<div class="card veh" onclick="editVehicle('${v.id}')" style="cursor:pointer">
     ${v.photo?`<img src="${esc(v.photo)}" alt="">`:'<div class="ph">🚗</div>'}
     <div class="grow">
-      <div class="row"><b class="grow">${esc(v.name)}</b><span class="price">${money(v.price)}</span></div>
-      <div><span class="tag">${esc(v.cat)}</span>${v.best?'<span class="tag t-best">Meilleur à voler</span>':''}${v.buyer?`<span class="tag">Acheteur : ${esc(v.buyer)}</span>`:''}${v.got?'<span class="tag t-best">✓ Fait</span>':''}${v.seed?'<span class="tag t-end">À vérifier</span>':''}</div>
+      <div class="row"><b class="grow">${esc(v.name)}</b>${v.real?`<span class="price">${money(v.real)}</span>`:`<span class="mut" style="text-align:right">${v.price?'guide : '+money(v.price)+'<br>non confirmé':'prix ?'}</span>`}</div>
+      <div><span class="tag">${esc(v.cat)}</span>${v.best?'<span class="tag t-best">Meilleur à voler</span>':''}${v.buyer?`<span class="tag">Acheteur : ${esc(v.buyer)}</span>`:''}${v.got?'<span class="tag t-best">✓ Fait</span>':''}${v.real?'<span class="tag t-best">Prix réel</span>':''}</div>
       ${v.where?`<div class="mut">📍 ${esc(v.where)}</div>`:''}
       ${fm.length?`<div class="warn">Nécessaire pour : ${fm.map(m=>esc(m.name)).join(', ')}</div>`:''}
       ${v.note?`<div class="mut" style="margin-top:4px">${esc(v.note)}</div>`:''}
@@ -401,7 +406,8 @@ function editVehicle(id){
   f.innerHTML=`<h2 style="margin-top:0">${id?'Modifier':'Nouveau'} véhicule</h2>
   <label>Nom (marque + modèle)</label><input name="name" required value="${esc(v.name)}">
   <div class="row"><div class="grow"><label>Catégorie</label><select name="cat">${VCATS.map(c=>`<option ${c===v.cat?'selected':''}>${c}</option>`).join('')}</select></div>
-  <div class="grow"><label>Prix de revente ($)</label><input name="price" type="number" inputmode="numeric" value="${v.price||''}"></div></div>
+  <div class="grow"><label>Prix obtenu en jeu ($)</label><input name="real" type="number" inputmode="numeric" value="${v.real||''}" placeholder="ex : 2100"></div></div>
+  <label>Prix annoncé par les guides ($) — souvent faux</label><input name="price" type="number" inputmode="numeric" value="${v.price||''}">
   <label>Acheteur</label><input name="buyer" value="${esc(v.buyer)}" placeholder="Moses, Randy…">
   <label>Où le trouver</label><input name="where" value="${esc(v.where)}">
   <label>Photo</label><input name="photoFile" type="file" accept="image/*" capture="environment">
@@ -416,7 +422,7 @@ function editVehicle(id){
   </div>`;
   f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);
     const o=id?v:{id:uid()};
-    Object.assign(o,{name:d.get('name').trim(),cat:d.get('cat'),price:+d.get('price')||0,buyer:d.get('buyer').trim(),where:d.get('where').trim(),
+    Object.assign(o,{name:d.get('name').trim(),cat:d.get('cat'),price:+d.get('price')||0,real:+d.get('real')||0,buyer:d.get('buyer').trim(),where:d.get('where').trim(),
       best:!!d.get('best'),got:!!d.get('got'),seed:!d.get('verified'),note:d.get('note').trim()});
     if(d.get('rmPhoto'))delete o.photo;
     const file=d.get('photoFile');if(file&&file.size)o.photo=await shrink(file);
