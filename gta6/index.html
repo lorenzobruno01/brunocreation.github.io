@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12091f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Carnet GTA 6</title>
+<style>
+:root{--bg:#12091f;--bg2:#1d1030;--card:#24143a;--line:#3a2557;--txt:#f3eaff;--mut:#a993c7;
+--pink:#ff4fa3;--cyan:#33e1ff;--orange:#ffab3d;--green:#4be39a;--red:#ff5c6c;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#1a0b2e,#12091f 40%);color:var(--txt);min-height:100vh;padding-bottom:84px}
+header{padding:18px 16px 8px;max-width:900px;margin:auto}
+h1{font-size:1.5rem;letter-spacing:.02em;background:linear-gradient(90deg,var(--pink),var(--orange),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:.85rem;margin-top:2px}
+main{max-width:900px;margin:auto;padding:0 12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(18,9,31,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:var(--mut);font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:10px;cursor:pointer}
+nav button span{font-size:1.25rem}
+nav button.on{color:var(--pink);background:rgba(255,79,163,.1)}
+section{display:none}section.on{display:block}
+h2{font-size:1.1rem;margin:16px 4px 8px}
+h3{font-size:.95rem;margin:14px 4px 6px;color:var(--cyan)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.btn{background:var(--pink);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600;font-size:.9rem;cursor:pointer}
+.btn.g{background:var(--line);color:var(--txt)}.btn.s{padding:6px 10px;font-size:.8rem}
+.btn.ok{background:var(--green);color:#0b2a1a}.btn.red{background:var(--red)}
+input,select,textarea{width:100%;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 4px}
+.chk{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--txt);margin:8px 0}
+.chk input{width:auto;transform:scale(1.3)}
+.tag{display:inline-block;font-size:.7rem;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--txt);margin:2px 4px 2px 0;white-space:nowrap}
+.t-end{background:rgba(255,171,61,.2);color:var(--orange)}.t-lock{background:rgba(255,92,108,.2);color:var(--red)}
+.t-side{background:rgba(51,225,255,.15);color:var(--cyan)}.t-best{background:rgba(75,227,154,.18);color:var(--green)}
+.t-mis{background:rgba(255,79,163,.18);color:var(--pink)}
+.warn{border-left:3px solid var(--orange);background:rgba(255,171,61,.08);padding:8px 10px;border-radius:8px;font-size:.85rem;margin-top:8px}
+.warn.r{border-color:var(--red);background:rgba(255,92,108,.08)}
+.mut{color:var(--mut);font-size:.82rem}
+.mission{display:flex;gap:10px;align-items:flex-start}
+.tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:none;flex:none;cursor:pointer;color:#0b2a1a;font-weight:800}
+.tick.done{background:var(--green);border-color:var(--green)}
+.done-t{text-decoration:line-through;opacity:.55}
+.locked{opacity:.45}
+.prio{font-weight:800;font-size:1.3rem;color:var(--pink);min-width:28px;text-align:center}
+.bar{height:8px;background:var(--bg2);border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--orange))}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:1.4rem}
+.veh{display:flex;gap:10px}.veh img,.veh .ph{width:84px;height:62px;border-radius:10px;object-fit:cover;background:var(--bg2);flex:none;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.price{font-weight:800;color:var(--green)}
+dialog{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(560px,94vw);max-height:90vh;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}
+.tabs button{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:6px 12px;font-size:.8rem;white-space:nowrap;cursor:pointer}
+.tabs button.on{color:#fff;border-color:var(--pink);background:rgba(255,79,163,.2)}
+.empty{text-align:center;color:var(--mut);padding:24px 10px}
+.multi{max-height:160px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.multi .chk{margin:4px 0;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Carnet GTA 6</h1>
+  <div class="sub">Missions, véhicules et conseils — sauvegardé sur cet appareil</div>
+</header>
+<main>
+
+<!-- ===== CONSEILS ===== -->
+<section id="s-next" class="on">
+  <div class="stats" id="stats"></div>
+  <h2>À faire maintenant</h2>
+  <div class="mut" style="margin:0 4px 8px">Classé par priorité. Les missions qui ferment un chapitre ou en bloquent d'autres passent en dernier.</div>
+  <div id="next"></div>
+</section>
+
+<!-- ===== MISSIONS ===== -->
+<section id="s-mis">
+  <div class="row" style="margin-top:12px"><h2 class="grow" style="margin:0 4px">Missions</h2><button class="btn" onclick="editMission()">+ Mission</button></div>
+  <div class="tabs" id="misTabs"></div>
+  <input id="misQ" placeholder="Rechercher une mission…" oninput="renderMissions()" style="margin-bottom:10px">
+  <div id="misList"></div>
+</section>
+
+<!-- ===== VÉHICULES ===== -->
+<section id="s-veh">
+  <div class="row" style="margin-top:12px"><h2 class="grow" style="margin:0 4px">Véhicules</h2><button class="btn" onclick="editVehicle()">+ Véhicule</button></div>
+  <div class="tabs" id="vehTabs"></div>
+  <div class="row" style="margin-bottom:10px">
+    <input id="vehQ" class="grow" placeholder="Rechercher…" oninput="renderVehicles()" style="flex:1">
+    <select id="vehSort" onchange="renderVehicles()" style="width:auto"><option value="price">Prix ↓</option><option value="name">Nom</option></select>
+  </div>
+  <div id="vehList"></div>
+</section>
+
+<!-- ===== DONNÉES ===== -->
+<section id="s-data">
+  <h2>Sauvegarde et partage</h2>
+  <div class="card">
+    <p class="mut">Tes données restent sur ce téléphone ou cet ordinateur. Pour les changer d'appareil ou me les envoyer, copie-les ici.</p>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="exportData()">Copier mes données</button>
+      <button class="btn g" onclick="downloadData()">Télécharger (.json)</button>
+    </div>
+    <label>Importer (coller des données ici)</label>
+    <textarea id="imp" rows="5" placeholder='{"missions":[…],"vehicles":[…]}'></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn g" onclick="importData(false)">Ajouter à mes données</button>
+      <button class="btn red" onclick="importData(true)">Tout remplacer</button>
+    </div>
+  </div>
+  <h2>Me demander une mise à jour</h2>
+  <div class="card">
+    <p class="mut">Ce bouton copie un résumé de ta partie (missions faites, en cours, chapitre). Colle-le dans la conversation avec Claude pour qu'on ajoute ou corrige des missions ensemble.</p>
+    <button class="btn" style="margin-top:10px" onclick="copySummary()">Copier le résumé de ma partie</button>
+  </div>
+  <h2>Chapitres</h2>
+  <div class="card">
+    <label>Chapitre en cours</label>
+    <select id="curCh" onchange="db.current=+this.value;save();renderAll()"></select>
+  </div>
+  <div class="card">
+    <button class="btn red" onclick="if(confirm('Effacer toutes les données ?')){localStorage.removeItem(KEY);location.reload()}">Tout effacer</button>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-s="next"><span>⭐</span>Conseils</button>
+  <button data-s="mis"><span>🎯</span>Missions</button>
+  <button data-s="veh"><span>🏎️</span>Véhicules</button>
+  <button data-s="data"><span>💾</span>Données</button>
+</nav>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script>
+const KEY='gta6-carnet-v1';
+const CHAPTERS=['Prologue','Chapitre 1','Chapitre 2','Chapitre 3','Chapitre 4','Chapitre 5','Après l\'histoire'];
+const MTYPES={main:'Principale',side:'Annexe',stranger:'Rencontre',activity:'Activité',collect:'Collection'};
+const VCATS=['Super','Sport','Sport classique','Muscle','Coupé','Berline','SUV','Compacte','Tout-terrain','Utilitaire','Moto','Bateau','Avion','Hélico','Autre'];
+
+// Valeurs trouvées dans des résultats de recherche web (sites de fans, déc. 2026). À vérifier en jeu.
+const SEED_VEH=[
+ {name:'Pegassi Infernus \'96',cat:'Super',price:17160,buyer:'',where:'',note:'Valeur de base selon une base de données de fans.'},
+ {name:'Pfister Comet \'88',cat:'Sport classique',price:0,buyer:'',where:'',note:'Annoncée juste derrière l\'Infernus \'96 (prix exact non relevé).'},
+ {name:'Grotti Cheetah \'95',cat:'Super',price:0,buyer:'',where:'',note:'Annoncée juste derrière l\'Infernus \'96 (prix exact non relevé).'},
+ {name:'Emerus',cat:'Super',price:19900,buyer:'',where:'',note:'Classée n°1 par un autre site. Versions « Royal Ruby » et « Purple Drank » : offres jusqu\'à 33 000 $ selon un guide. Immatriculation des supercars : parfois 70 000 $ ou plus.'},
+ {name:'Granforma Zorrusso',cat:'Super',price:21250,buyer:'Randy',where:'Garage des Hathaway Apartments, Ocean Beach',note:'Liste de souhaits de Randy : +10 000 $ si livrée en parfait état.',best:true},
+ {name:'Growler de Vanessa',cat:'Sport',price:20600,buyer:'',where:'Garage de Del Rio Boulevard, La Perle',note:'Emplacement fixe.',best:true},
+ {name:'Truffade Thrax',cat:'Super',price:21250,buyer:'',where:'Derrière l\'arche du Spa Splendido, Dalton Island',note:'Emplacement fixe.',best:true},
+ {name:'Dundreary Cherry Bomb Chino',cat:'Muscle',price:12425,buyer:'Moses',where:'Chantier naval près de Northbrook Dr',note:'Meilleure voiture à vendre à Moses (seul acheteur avant le chapitre 3, selon un guide).',best:true},
+];
+
+let db=load();
+function uid(){return Math.random().toString(36).slice(2,10)}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.missions)return d}catch(e){}
+  return {current:0,missions:[],vehicles:SEED_VEH.map(v=>({id:uid(),seed:true,...v}))};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n?n.toLocaleString('fr-FR')+' $':'prix ?';
+const M=id=>db.missions.find(m=>m.id===id);
+
+// ---------- Logique des missions ----------
+// Une mission est verrouillée si une mission « qui la bloque » est faite.
+function isLocked(m){
+  if(m.done)return false;
+  if(db.missions.some(o=>o.done&&(o.locks||[]).includes(m.id)))return true;
+  // chapitre terminé : une mission d'un chapitre déjà fermé et marquée « ratable »
+  if(m.missable&&db.missions.some(o=>o.done&&o.endsChapter&&o.chapter===m.chapter))return true;
+  return false;
+}
+function missingPrereqs(m){return (m.requires||[]).map(M).filter(p=>p&&!p.done)}
+function isAvailable(m){return !m.done&&!isLocked(m)&&missingPrereqs(m).length===0&&m.chapter<=db.current}
+// missions qui seraient perdues si on fait m
+function wouldLose(m){
+  const lost=new Set((m.locks||[]).map(M).filter(x=>x&&!x.done));
+  if(m.endsChapter)db.missions.filter(o=>!o.done&&o.id!==m.id&&o.chapter===m.chapter&&o.missable).forEach(o=>lost.add(o));
+  return [...lost];
+}
+function pendingSameChapter(m){return db.missions.filter(o=>!o.done&&o.id!==m.id&&o.chapter===m.chapter&&!isLocked(o)&&!(o.requires||[]).includes(m.id))}
+function score(m){
+  let s=(m.prio||2)*10;           // 1 = haute priorité
+  if(m.missable)s-=8;             // à faire avant qu'elle disparaisse
+  if(m.type!=='main')s-=2;        // les annexes avant d'avancer l'histoire
+  if((m.locks||[]).length)s+=15;  // bloque autre chose : plus tard
+  if(m.endsChapter)s+=30;         // fin de chapitre : à la toute fin
+  return s+m.chapter*0.1;
+}
+function warningsFor(m){
+  const w=[];
+  if(m.endsChapter){const p=pendingSameChapter(m);
+    w.push({r:false,t:`Cette mission termine le ${CHAPTERS[m.chapter]}.`+(p.length?` Il te reste ${p.length} mission(s) dans ce chapitre : fais-les d'abord.`:'')});}
+  const lost=wouldLose(m);
+  if(lost.length)w.push({r:true,t:'Si tu la fais, tu ne pourras plus faire : '+lost.map(x=>'« '+esc(x.name)+' »').join(', ')+'.'});
+  if(m.missable&&!m.done)w.push({r:false,t:'Ratable : elle peut disparaître si tu avances trop dans l\'histoire.'});
+  if(m.vehicle){const v=db.vehicles.find(v=>v.id===m.vehicle);if(v)w.push({r:false,t:'Véhicule nécessaire : '+esc(v.name)+'.'})}
+  return w;
+}
+
+// ---------- Rendu ----------
+function tagsFor(m){
+  let t=`<span class="tag ${m.type==='main'?'':'t-side'}">${MTYPES[m.type]||'Principale'}</span><span class="tag">${CHAPTERS[m.chapter]}</span>`;
+  if(m.who)t+=`<span class="tag">${esc(m.who)}</span>`;
+  if(m.endsChapter)t+='<span class="tag t-end">Fin de chapitre</span>';
+  if((m.locks||[]).length)t+='<span class="tag t-lock">Bloque d\'autres missions</span>';
+  if(m.missable)t+='<span class="tag t-mis">Ratable</span>';
+  return t;
+}
+function missionCard(m,rank){
+  const locked=isLocked(m),miss=missingPrereqs(m);
+  const ws=m.done?[]:warningsFor(m);
+  return `<div class="card ${locked?'locked':''}"><div class="mission">
+    ${rank?`<div class="prio">${rank}</div>`:''}
+    <button class="tick ${m.done?'done':''}" onclick="toggleDone('${m.id}')" title="Valider">${m.done?'✓':''}</button>
+    <div class="grow" onclick="editMission('${m.id}')" style="cursor:pointer">
+      <div class="${m.done?'done-t':''}" style="font-weight:700">${esc(m.name)}</div>
+      <div>${tagsFor(m)}</div>
+      ${m.notes?`<div class="mut" style="margin-top:4px">${esc(m.notes)}</div>`:''}
+      ${locked?`<div class="warn r">Plus disponible : une autre mission l'a fermée.</div>`:''}
+      ${!locked&&miss.length?`<div class="mut" style="margin-top:4px">Débloquée après : ${miss.map(p=>esc(p.name)).join(', ')}</div>`:''}
+      ${ws.map(w=>`<div class="warn ${w.r?'r':''}">${w.t}</div>`).join('')}
+    </div></div></div>`;
+}
+function renderStats(){
+  const all=db.missions,done=all.filter(m=>m.done).length,main=all.filter(m=>m.type==='main'),md=main.filter(m=>m.done).length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('stats').innerHTML=`
+   <div class="stat"><b>${done}/${all.length}</b><span class="mut">missions</span></div>
+   <div class="stat"><b>${md}/${main.length}</b><span class="mut">histoire</span></div>
+   <div class="stat"><b>${CHAPTERS[db.current].replace('Chapitre','Ch.')}</b><span class="mut">en cours</span></div>
+   <div style="grid-column:1/-1"><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function renderNext(){
+  const av=db.missions.filter(isAvailable).sort((a,b)=>score(a)-score(b));
+  const el=document.getElementById('next');
+  if(!db.missions.length){el.innerHTML=`<div class="card empty">Aucune mission pour l'instant.<br><br><button class="btn" onclick="go('mis');editMission()">Ajouter ma première mission</button></div>`;return}
+  if(!av.length){el.innerHTML=`<div class="card empty">Rien de disponible dans le ${CHAPTERS[db.current]}.<br>Ajoute les nouvelles missions qui apparaissent, ou passe au chapitre suivant dans « Données ».</div>`;return}
+  let h='',endShown=false;
+  av.forEach((m,i)=>{
+    if(m.endsChapter&&!endShown){h+=`<h3>⚠️ À garder pour la fin</h3>`;endShown=true}
+    h+=missionCard(m,i+1);
+  });
+  el.innerHTML=h;
+}
+let misFilter='all';
+function renderMissions(){
+  const tabs=[['all','Toutes'],['todo','À faire'],['done','Faites'],['main','Histoire'],['side','Annexes'],...CHAPTERS.map((c,i)=>['c'+i,c])];
+  document.getElementById('misTabs').innerHTML=tabs.map(([k,l])=>`<button class="${misFilter===k?'on':''}" onclick="misFilter='${k}';renderMissions()">${l}</button>`).join('');
+  const q=document.getElementById('misQ').value.toLowerCase();
+  let l=db.missions.filter(m=>{
+    if(q&&!(m.name+' '+(m.notes||'')+' '+(m.who||'')).toLowerCase().includes(q))return false;
+    if(misFilter==='todo')return !m.done&&!isLocked(m);
+    if(misFilter==='done')return m.done;
+    if(misFilter==='main')return m.type==='main';
+    if(misFilter==='side')return m.type!=='main';
+    if(misFilter[0]==='c')return m.chapter===+misFilter.slice(1);
+    return true;
+  }).sort((a,b)=>a.chapter-b.chapter||(a.order||0)-(b.order||0));
+  const el=document.getElementById('misList');
+  if(!l.length){el.innerHTML='<div class="empty">Aucune mission ici.</div>';return}
+  let h='',ch=-1;
+  l.forEach(m=>{if(m.chapter!==ch){ch=m.chapter;h+=`<h3>${CHAPTERS[ch]}</h3>`}h+=missionCard(m)});
+  el.innerHTML=h;
+}
+let vehFilter='all';
+function renderVehicles(){
+  const cats=[...new Set(db.vehicles.map(v=>v.cat))];
+  const tabs=[['all','Tous'],['best','Meilleurs à voler'],['mission','Pour une mission'],['have','Volés / vendus'],...cats.map(c=>['k:'+c,c])];
+  document.getElementById('vehTabs').innerHTML=tabs.map(([k,l])=>`<button class="${vehFilter===k?'on':''}" onclick="vehFilter='${k.replace(/'/g,"\\'")}';renderVehicles()">${esc(l)}</button>`).join('');
+  const q=document.getElementById('vehQ').value.toLowerCase();
+  const forMission=id=>db.missions.filter(m=>m.vehicle===id);
+  let l=db.vehicles.filter(v=>{
+    if(q&&!(v.name+' '+v.cat+' '+(v.where||'')+' '+(v.buyer||'')).toLowerCase().includes(q))return false;
+    if(vehFilter==='best')return v.best;
+    if(vehFilter==='mission')return forMission(v.id).length;
+    if(vehFilter==='have')return v.got;
+    if(vehFilter.startsWith('k:'))return v.cat===vehFilter.slice(2);
+    return true;
+  });
+  const sort=document.getElementById('vehSort').value;
+  l.sort(sort==='price'?(a,b)=>(b.price||0)-(a.price||0):(a,b)=>a.name.localeCompare(b.name));
+  const el=document.getElementById('vehList');
+  if(!l.length){el.innerHTML='<div class="empty">Aucun véhicule ici.</div>';return}
+  el.innerHTML=l.map(v=>{const fm=forMission(v.id);return `<div class="card veh" onclick="editVehicle('${v.id}')" style="cursor:pointer">
+    ${v.photo?`<img src="${esc(v.photo)}" alt="">`:'<div class="ph">🚗</div>'}
+    <div class="grow">
+      <div class="row"><b class="grow">${esc(v.name)}</b><span class="price">${money(v.price)}</span></div>
+      <div><span class="tag">${esc(v.cat)}</span>${v.best?'<span class="tag t-best">Meilleur à voler</span>':''}${v.buyer?`<span class="tag">Acheteur : ${esc(v.buyer)}</span>`:''}${v.got?'<span class="tag t-best">✓ Fait</span>':''}${v.seed?'<span class="tag t-end">À vérifier</span>':''}</div>
+      ${v.where?`<div class="mut">📍 ${esc(v.where)}</div>`:''}
+      ${fm.length?`<div class="warn">Nécessaire pour : ${fm.map(m=>esc(m.name)).join(', ')}</div>`:''}
+      ${v.note?`<div class="mut" style="margin-top:4px">${esc(v.note)}</div>`:''}
+    </div></div>`}).join('');
+}
+function renderAll(){
+  document.getElementById('curCh').innerHTML=CHAPTERS.map((c,i)=>`<option value="${i}" ${i===db.current?'selected':''}>${c}</option>`).join('');
+  renderStats();renderNext();renderMissions();renderVehicles();
+}
+
+// ---------- Actions ----------
+function toggleDone(id){
+  const m=M(id);
+  if(!m.done){
+    const lost=wouldLose(m),pend=m.endsChapter?pendingSameChapter(m):[];
+    let msg='';
+    if(lost.length)msg+='ATTENTION : tu ne pourras plus faire '+lost.map(x=>'« '+x.name+' »').join(', ')+'.\n\n';
+    if(pend.length)msg+=`Cette mission termine le ${CHAPTERS[m.chapter]}. Il reste ${pend.length} mission(s) non faites dans ce chapitre :\n`+pend.slice(0,8).map(x=>'• '+x.name).join('\n')+'\n\n';
+    if(msg&&!confirm(msg+'Valider quand même ?'))return;
+    m.done=true;m.doneAt=Date.now();
+    if(m.endsChapter&&m.chapter<CHAPTERS.length-1&&m.chapter>=db.current&&confirm(`Passer au ${CHAPTERS[m.chapter+1]} ?`))db.current=m.chapter+1;
+  }else m.done=false;
+  save();renderAll();
+}
+function go(s){
+  document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+
+function multiPick(name,selected,exclude){
+  const opts=db.missions.filter(o=>o.id!==exclude).sort((a,b)=>a.chapter-b.chapter);
+  if(!opts.length)return '<div class="mut">Aucune autre mission enregistrée.</div>';
+  return `<div class="multi">${opts.map(o=>`<label class="chk"><input type="checkbox" name="${name}" value="${o.id}" ${(selected||[]).includes(o.id)?'checked':''}>${esc(o.name)} <span class="mut">(${CHAPTERS[o.chapter]})</span></label>`).join('')}</div>`;
+}
+function editMission(id){
+  const m=id?M(id):{type:'main',chapter:db.current,prio:2};
+  const f=document.getElementById('dlgForm');
+  f.innerHTML=`<h2 style="margin-top:0">${id?'Modifier':'Nouvelle'} mission</h2>
+  <label>Nom</label><input name="name" required value="${esc(m.name)}">
+  <div class="row"><div class="grow"><label>Chapitre</label><select name="chapter">${CHAPTERS.map((c,i)=>`<option value="${i}" ${i===m.chapter?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="grow"><label>Type</label><select name="type">${Object.entries(MTYPES).map(([k,v])=>`<option value="${k}" ${k===m.type?'selected':''}>${v}</option>`).join('')}</select></div></div>
+  <div class="row"><div class="grow"><label>Personnage / donneur</label><input name="who" value="${esc(m.who)}" placeholder="Lucia, Jason…"></div>
+  <div class="grow"><label>Priorité</label><select name="prio"><option value="1" ${m.prio==1?'selected':''}>Haute</option><option value="2" ${m.prio==2?'selected':''}>Normale</option><option value="3" ${m.prio==3?'selected':''}>Basse</option></select></div></div>
+  <label class="chk"><input type="checkbox" name="endsChapter" ${m.endsChapter?'checked':''}> Termine le chapitre</label>
+  <label class="chk"><input type="checkbox" name="missable" ${m.missable?'checked':''}> Ratable (disparaît à la fin du chapitre)</label>
+  <label>La faire empêche de faire…</label>${multiPick('locks',m.locks,m.id)}
+  <label>Débloquée seulement après…</label>${multiPick('requires',m.requires,m.id)}
+  <label>Véhicule nécessaire</label><select name="vehicle"><option value="">Aucun</option>${db.vehicles.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(v=>`<option value="${v.id}" ${v.id===m.vehicle?'selected':''}>${esc(v.name)}</option>`).join('')}</select>
+  <label>Notes</label><textarea name="notes" rows="3">${esc(m.notes)}</textarea>
+  <div class="row" style="margin-top:14px">
+    ${id?`<button type="button" class="btn red s" onclick="delMission('${id}')">Supprimer</button>`:''}
+    <span class="grow"></span><button type="button" class="btn g" onclick="dlg.close()">Annuler</button><button class="btn" value="ok">Enregistrer</button>
+  </div>`;
+  f.onsubmit=e=>{e.preventDefault();const d=new FormData(f);
+    const o=id?m:{id:uid(),order:Date.now()};
+    Object.assign(o,{name:d.get('name').trim(),chapter:+d.get('chapter'),type:d.get('type'),who:d.get('who').trim(),prio:+d.get('prio'),
+      endsChapter:!!d.get('endsChapter'),missable:!!d.get('missable'),locks:d.getAll('locks'),requires:d.getAll('requires'),vehicle:d.get('vehicle'),notes:d.get('notes').trim()});
+    // choix exclusifs : si A empêche B, B empêche A
+    db.missions.forEach(x=>{if(x.id===o.id)return;x.locks=x.locks||[];
+      if(o.locks.includes(x.id)&&!x.locks.includes(o.id))x.locks.push(o.id);
+      if(!o.locks.includes(x.id)&&x.locks.includes(o.id))x.locks=x.locks.filter(i=>i!==o.id);});
+    if(!id)db.missions.push(o);save();dlg.close();renderAll();};
+  dlg.showModal();
+}
+function delMission(id){if(!confirm('Supprimer cette mission ?'))return;db.missions=db.missions.filter(m=>m.id!==id);
+  db.missions.forEach(m=>{m.locks=(m.locks||[]).filter(i=>i!==id);m.requires=(m.requires||[]).filter(i=>i!==id)});save();dlg.close();renderAll()}
+function editVehicle(id){
+  const v=id?db.vehicles.find(x=>x.id===id):{cat:'Sport'};
+  const f=document.getElementById('dlgForm');
+  f.innerHTML=`<h2 style="margin-top:0">${id?'Modifier':'Nouveau'} véhicule</h2>
+  <label>Nom (marque + modèle)</label><input name="name" required value="${esc(v.name)}">
+  <div class="row"><div class="grow"><label>Catégorie</label><select name="cat">${VCATS.map(c=>`<option ${c===v.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="grow"><label>Prix de revente ($)</label><input name="price" type="number" inputmode="numeric" value="${v.price||''}"></div></div>
+  <label>Acheteur</label><input name="buyer" value="${esc(v.buyer)}" placeholder="Moses, Randy…">
+  <label>Où le trouver</label><input name="where" value="${esc(v.where)}">
+  <label>Photo</label><input name="photoFile" type="file" accept="image/*" capture="environment">
+  ${v.photo?`<img src="${esc(v.photo)}" style="width:100%;border-radius:10px;margin-top:6px"><label class="chk"><input type="checkbox" name="rmPhoto"> Retirer la photo</label>`:''}
+  <label class="chk"><input type="checkbox" name="best" ${v.best?'checked':''}> Parmi les meilleurs à voler</label>
+  <label class="chk"><input type="checkbox" name="got" ${v.got?'checked':''}> Je l'ai déjà volé / vendu</label>
+  <label class="chk"><input type="checkbox" name="verified" ${v.seed?'':'checked'}> Infos vérifiées en jeu</label>
+  <label>Notes</label><textarea name="note" rows="3">${esc(v.note)}</textarea>
+  <div class="row" style="margin-top:14px">
+    ${id?`<button type="button" class="btn red s" onclick="delVehicle('${id}')">Supprimer</button>`:''}
+    <span class="grow"></span><button type="button" class="btn g" onclick="dlg.close()">Annuler</button><button class="btn">Enregistrer</button>
+  </div>`;
+  f.onsubmit=async e=>{e.preventDefault();const d=new FormData(f);
+    const o=id?v:{id:uid()};
+    Object.assign(o,{name:d.get('name').trim(),cat:d.get('cat'),price:+d.get('price')||0,buyer:d.get('buyer').trim(),where:d.get('where').trim(),
+      best:!!d.get('best'),got:!!d.get('got'),seed:!d.get('verified'),note:d.get('note').trim()});
+    if(d.get('rmPhoto'))delete o.photo;
+    const file=d.get('photoFile');if(file&&file.size)o.photo=await shrink(file);
+    if(!id)db.vehicles.push(o);
+    try{save()}catch(err){alert('Mémoire pleine : retire quelques photos.');return}
+    dlg.close();renderAll();};
+  dlg.showModal();
+}
+function delVehicle(id){if(!confirm('Supprimer ce véhicule ?'))return;db.vehicles=db.vehicles.filter(v=>v.id!==id);
+  db.missions.forEach(m=>{if(m.vehicle===id)m.vehicle=''});save();dlg.close();renderAll()}
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const s=Math.min(1,480/img.width),c=document.createElement('canvas');
+  c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};img.src=URL.createObjectURL(file)})}
+
+// ---------- Données ----------
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert(msg)).catch(()=>{document.getElementById('imp').value=t;alert('Copie impossible : le texte est dans la zone ci-dessous, sélectionne-le.')})}
+function exportData(){const d={...db,vehicles:db.vehicles.map(({photo,...v})=>v)};copy(JSON.stringify(d),'Données copiées (sans les photos).')}
+function downloadData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='carnet-gta6.json';a.click()}
+function importData(replace){
+  let d;try{d=JSON.parse(document.getElementById('imp').value)}catch(e){alert('Texte illisible : colle exactement les données copiées.');return}
+  if(replace){if(!confirm('Remplacer toutes tes données ?'))return;db={current:d.current||0,missions:d.missions||[],vehicles:d.vehicles||[]}}
+  else{
+    const key=x=>(x.name||'').toLowerCase().trim();
+    (d.missions||[]).forEach(m=>{if(!db.missions.some(o=>o.id===m.id||key(o)===key(m)))db.missions.push({id:uid(),chapter:0,type:'main',prio:2,...m})});
+    (d.vehicles||[]).forEach(v=>{const o=db.vehicles.find(x=>x.id===v.id||key(x)===key(v));if(o)Object.assign(o,{...v,id:o.id,photo:o.photo,got:o.got});else db.vehicles.push({id:uid(),cat:'Autre',...v})});
+  }
+  save();renderAll();document.getElementById('imp').value='';alert('Import terminé.');
+}
+function copySummary(){
+  const by=c=>db.missions.filter(m=>m.chapter===c);
+  let t=`Ma partie GTA 6 — ${CHAPTERS[db.current]} en cours.\n`;
+  CHAPTERS.forEach((c,i)=>{const l=by(i);if(!l.length)return;t+=`\n${c} :\n`+l.map(m=>`- [${m.done?'x':isLocked(m)?'fermée':' '}] ${m.name} (${MTYPES[m.type]}${m.endsChapter?', fin de chapitre':''}${m.missable?', ratable':''})`).join('\n')+'\n'});
+  t+=`\nVéhicules notés : ${db.vehicles.length}.`;
+  copy(t,'Résumé copié : colle-le dans la conversation.');
+}
+const dlg=document.getElementById('dlg');
+renderAll();
+</script>
+</body>
+</html>
