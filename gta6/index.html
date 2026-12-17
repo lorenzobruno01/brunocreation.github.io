@@ -153,11 +153,48 @@ const SEED_VEH=[
  {name:'Dundreary Cherry Bomb Chino',cat:'Muscle',price:12425,buyer:'Moses',where:'Chantier naval près de Northbrook Dr',note:'Meilleure voiture à vendre à Moses (seul acheteur avant le chapitre 3, selon un guide).',best:true},
 ];
 
+// Missions dictées par le joueur (chapitre 3, 17/12/2026). Noms transcrits à l'oral : à corriger si besoin.
+const SEED_VEH2=[
+ {id:'v-futo',name:'Karin Futo',cat:'Coupé',price:0,buyer:'Moses',where:'',note:'Demandée par Moses.'},
+ {id:'v-vamos',name:'Declasse Vamos',cat:'Muscle',price:0,buyer:'Moses',where:'',note:'Demandée par Moses (nom dicté « D-Class Vamos »).'},
+];
+const C3=3,base={chapter:C3,locks:[],requires:[]};
+const SEED_MIS=[
+ {id:'m3-cartel',name:'Le coup du cartel',type:'main',prio:3,notes:'Braquage déjà commencé. C\'est l\'histoire principale : elle peut faire avancer vers la fin du chapitre, donc fais d\'abord les annexes. Dès que tu sais si elle termine le chapitre, coche « Termine le chapitre ».'},
+ {id:'m3-epargne',name:'Épargner pour l\'avenir (500 000 $)',type:'activity',prio:3,notes:'Objectif d\'argent : il se remplit tout seul avec les braquages et les ventes de voitures. Rien à faire de spécial.'},
+ {id:'m3-impaler',name:'Voler l\'Impaler de Wyman et Billy (initiales BD)',type:'side',prio:2,notes:'Nom dicté « l\'impalé » : sûrement une Declasse Impaler, à vérifier.'},
+ {id:'m3-brett',name:'Retrouver Brett et son entreprise de chasse',type:'stranger',who:'Jason',prio:2,notes:'Uniquement avec Jason.'},
+ {id:'m3-mangrove',name:'Aider Kirk à trouver Monsieur Mangrove',type:'stranger',prio:2,notes:'Le rejoindre près de Cottonmouth Lake.'},
+ {id:'m3-pete',name:'Récupérer l\'avion de Pete à l\'aérodrome privé',type:'side',prio:2},
+ {id:'m3-celerica',name:'Participer à l\'initiation de Celerica',type:'side',who:'Lucia',prio:2,notes:'Uniquement avec Lucia. Nom dicté : orthographe à vérifier.'},
+ {id:'m3-preteurs',name:'Braquage des prêteurs sur salaire',type:'side',who:'Yasmani',prio:1,notes:'Yasmani a des infos et des explosifs dans sa boutique. Rapporte de l\'argent pour les 500 000 $.'},
+ {id:'m3-futo',name:'Voler une Karin Futo pour Moses',type:'side',who:'Moses',prio:1,vehicle:'v-futo',notes:'Rapide et rapporte de l\'argent.'},
+ {id:'m3-vamos',name:'Voler une Declasse Vamos pour Moses',type:'side',who:'Moses',prio:1,vehicle:'v-vamos',notes:'Rapide et rapporte de l\'argent.'},
+ {id:'m3-randy',name:'Voler des véhicules pour Randy',type:'activity',who:'Randy',prio:2,notes:'Plusieurs véhicules à voler. Bonus si livrés en parfait état (voir l\'onglet Véhicules, acheteur Randy).'},
+ {id:'m3-labos',name:'Détruire les labos (9 détruits)',type:'activity',who:'Tyrone',prio:1,notes:'Il en reste sûrement quelques-uns : chercher les conteneurs. Tyrone doit t\'appeler une fois que c\'est fini. Nom dicté « labos de litière » : à préciser.'},
+ {id:'m3-kingfisher',name:'Opérations illégales (Kingfisher)',type:'activity',prio:3,notes:'Pas prioritaire.'},
+ {id:'m3-banques',name:'Braquages de grosses banques',type:'side',prio:2,done:true,notes:'Indiqué comme fait.'},
+ {id:'m3-leurre',name:'Acheter un leurre de pêche pour le barbu de rivière',type:'activity',who:'Jason',prio:3},
+ {id:'m3-plongee',name:'Sites de plongée',type:'collect',prio:3},
+ {id:'m3-meditation',name:'Méditation à Leonida',type:'activity',prio:3},
+].map((m,i)=>({...base,order:i,...m}));
+const SEED_VERSION=2;
+
 let db=load();
 function uid(){return Math.random().toString(36).slice(2,10)}
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.missions)return d}catch(e){}
-  return {current:0,missions:[],vehicles:SEED_VEH.map(v=>({id:uid(),seed:true,...v}))};
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!d||!d.missions)d={current:0,missions:[],vehicles:SEED_VEH.map(v=>({id:uid(),seed:true,...v}))};
+  if((d.seedVersion||0)<SEED_VERSION){
+    const same=(a,b)=>a.id===b.id||a.name.toLowerCase()===b.name.toLowerCase();
+    SEED_VEH2.forEach(v=>{if(!d.vehicles.some(o=>same(o,v)))d.vehicles.push({seed:true,...v})});
+    SEED_MIS.forEach(m=>{if(!d.missions.some(o=>same(o,m)))d.missions.push({...m})});
+    if(d.current<C3)d.current=C3;
+    d.seedVersion=SEED_VERSION;
+    localStorage.setItem(KEY,JSON.stringify(d));
+  }
+  return d;
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
